@@ -13,14 +13,6 @@
     pkg_aur: "{{ gaming_packages_aur }}"
     pkg_flatpak_user: "{{ gaming_flatpaks_user }}"
 
-- name: "Ensure user is in gamemode group"
-  when: ansible_facts['os_family'] == 'Archlinux'
-  become: true
-  ansible.builtin.user:
-    name: "{{ target_user }}"
-    groups: gamemode
-    append: true
-
 - name: "Read current vm.max_map_count"
   when: ansible_facts['os_family'] == 'Archlinux'
   ansible.builtin.command:

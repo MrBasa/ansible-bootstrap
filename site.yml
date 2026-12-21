@@ -4,7 +4,7 @@
 #   base        - Cross-distro lightweight CLI tools, Fish, Chezmoi
 #   dev         - Arch-first dev toolchain, IDEs, Podman, ops utilities
 #   desktop     - Arch/CachyOS KDE Plasma desktop apps, Flatpaks, logind tuning
-#   gaming      - Arch/CachyOS Steam, MangoHud, GameMode, Proton, ESO AddOn Manager
+#   gaming      - Arch/CachyOS Steam, MangoHud, Proton, ESO AddOn Manager
 #   peripherals - Arch/CachyOS Solaar, OpenRazer, Input Remapper, Arctis + udev rules
 
 - name: "Bootstrap Linux Environment"

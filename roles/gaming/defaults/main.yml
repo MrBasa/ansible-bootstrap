@@ -1,11 +1,12 @@
 ---
 # Gaming role (Arch / CachyOS)
 # GPU drivers (AMD/NVIDIA) are intentionally left to the CachyOS installer.
+# Feral `gamemode` / `lib32-gamemode` are intentionally omitted: CachyOS ships
+# `ananicy-cpp` by default, which conflicts with GameMode over process niceness.
+# Use CachyOS's `game-performance %command%` on CachyOS hosts instead.
 
 gaming_packages_arch:
-  - gamemode
   - goverlay
-  - lib32-gamemode
   - lib32-mangohud
   - mangohud
   - protontricks
