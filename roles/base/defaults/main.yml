@@ -14,6 +14,7 @@ base_packages_arch:
   - fish
   - fzf
   - git
+  - git-delta
   - jq
   - less
   - lsd
@@ -43,6 +44,7 @@ base_packages_debian:
   - fonts-firacode
   - fzf
   - git
+  - git-delta
   - jq
   - less
   - lsd
@@ -71,6 +73,7 @@ base_packages_fedora:
   - fish
   - fzf
   - git
+  - git-delta
   - jq
   - less
   - lsd

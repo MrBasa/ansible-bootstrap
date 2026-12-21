@@ -32,7 +32,7 @@ Designed to pair with [MrBasa/dotfiles](https://github.com/MrBasa/dotfiles) (man
 
 | Tag | Distro Scope | What It Installs / Configures |
 |---|---|---|
-| `base` | Arch, Debian, Fedora | Lightweight CLI tools (`fish`, `lsd`, `bat`, `fzf`, `zoxide`, `ripgrep`, `fd`, `jq`, `duf`, `entr`, `tealdeer`, `btop`, `micro`, `vivid`, `trash-cli`, `fastfetch`, `mc`, `zellij`, `chezmoi`, FiraCode Nerd Font), wires `core.excludesfile`, sets default shell to `fish`. |
+| `base` | Arch, Debian, Fedora | Lightweight CLI tools (`fish`, `lsd`, `bat`, `git-delta`, `fzf`, `zoxide`, `ripgrep`, `fd`, `jq`, `duf`, `entr`, `tealdeer`, `btop`, `micro`, `vivid`, `trash-cli`, `fastfetch`, `mc`, `zellij`, `chezmoi`, FiraCode Nerd Font), wires `core.excludesfile`, sets default shell to `fish`. |
 | `dev` | Arch-first (+ cross-distro build fallback) | `base-devel`, `cmake`, `python`, `uv`, `go`, `rust`, `fnm`, `npm`, `podman`, `podman-compose`, `distrobox`, `github-cli`, `gitleaks`, `meld`, `restic`, `rclone`, `wireguard-tools`, `wl-clipboard`, `obsidian`, `cursor-bin`, `antigravity`, `antigravity-cli`, `shellcheck-bin`, `fish-lsp`. |
 | `desktop` | Arch / CachyOS | KDE Plasma utilities (`yakuake`, `kate`, `okular`, `gwenview`, `haruna`, `filelight`, `ark`, `spectacle`, `pinta`, `kdeconnect`, `kio-admin`, `kio-gdrive`, thumbnailers, Noto fonts), `vivaldi`, `discord`, `ricercar`, Flathub user Flatpaks (`Flatseal`, `Gear Lever`), and `/etc/systemd/logind.conf.d/99-inhibit-delay.conf`. |
 | `gaming` | Arch / CachyOS | `steam`, `gamemode`, `mangohud`, `goverlay`, `protonplus`, `protontricks`, Flathub `ESO AddOn Manager`, `gamemode` group membership, and `vm.max_map_count` guard (respects `cachyos-settings`; leaves GPU drivers to the OS installer). |
