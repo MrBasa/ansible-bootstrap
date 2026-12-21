@@ -1,0 +1,34 @@
+---
+# Desktop KDE role tasks (Arch / CachyOS only)
+
+- name: "Install KDE desktop apps and Flatpaks"
+  when: ansible_facts['os_family'] == 'Archlinux'
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: install_packages.yml
+    apply:
+      tags: [desktop, desktop_kde]
+  vars:
+    pkg_arch: "{{ desktop_kde_packages_arch }}"
+    pkg_aur: "{{ desktop_kde_packages_aur }}"
+    pkg_flatpak_user: "{{ desktop_kde_flatpaks_user }}"
+
+- name: "Ensure /etc/systemd/logind.conf.d exists"
+  when: ansible_facts['os_family'] == 'Archlinux'
+  become: true
+  ansible.builtin.file:
+    path: /etc/systemd/logind.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: "Install logind inhibit delay drop-in for Vivaldi shutdown guard"
+  when: ansible_facts['os_family'] == 'Archlinux'
+  become: true
+  ansible.builtin.copy:
+    src: 99-inhibit-delay.conf
+    dest: /etc/systemd/logind.conf.d/99-inhibit-delay.conf
+    owner: root
+    group: root
+    mode: "0644"

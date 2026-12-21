@@ -1,0 +1,35 @@
+---
+# Desktop KDE role (Arch / CachyOS + KDE Plasma)
+
+desktop_kde_packages_arch:
+  - ark
+  - discord
+  - ffmpegthumbs
+  - filelight
+  - flatpak
+  - gwenview
+  - haruna
+  - kate
+  - kcalc
+  - kdeconnect
+  - kdegraphics-thumbnailers
+  - kimageformats
+  - kio-admin
+  - kio-gdrive
+  - noto-fonts
+  - noto-fonts-cjk
+  - noto-fonts-emoji
+  - okular
+  - pinta
+  - qt6-imageformats
+  - spectacle
+  - vivaldi
+  - vivaldi-ffmpeg-codecs
+  - yakuake
+
+desktop_kde_packages_aur:
+  - ricercar
+
+desktop_kde_flatpaks_user:
+  - com.github.tchx84.Flatseal
+  - it.mijorus.gearlever

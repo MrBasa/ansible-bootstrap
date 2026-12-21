@@ -5,10 +5,10 @@ alwaysApply: true
 
 # ansible-bootstrap
 
-* Modular playbooks share `playbook_package-managers.yml`. Follow existing `playbook_*.yml` / vars package structure.
-* Typical apply (user runs): `ansible-pull -U https://github.com/mrbasa/ansible-bootstrap.git <playbook> -K -l localhost`
+* Master entrypoint is `site.yml` with composable profile roles (`base`, `dev`, `desktop_kde`, `gaming`, `peripherals`) sharing `roles/common/tasks/install_packages.yml`.
+* Typical apply (user runs): `ansible-pull -U https://github.com/mrbasa/ansible-bootstrap.git site.yml -K -l localhost --tags base,dev,desktop,gaming,peripherals` (or `--tags base` on minimal/non-Arch hosts).
 * **`ansible-pull` checkout is not this folder.** Pull clones/updates `~/.ansible/pull/<hostname>/` (e.g. `~/.ansible/pull/Zephyr`). Edit and commit in this Projects clone; pull will fetch from GitHub into its own directory.
-* Multi-distro (Debian/Ubuntu, Fedora/RHEL, Arch). Prefer idempotent tasks; package failures may continue with logging to `~/ansible_package_failures.log`.
+* Arch-first (CachyOS / EndeavourOS / Arch) for workstation roles; cross-distro (Arch, Debian/Ubuntu, Fedora/RHEL) for `base` (and core build tools in `dev`). Use full FQCNs (`ansible.builtin.*`, `community.general.*`, `kewlfft.aur.*`) and `ansible_facts[...]` (avoid legacy injected `ansible_*` vars). Package failures log to `~/ansible_package_failures.log`.
 * **Do not** store lab Podman secrets, PBS keys, or cloud API tokens in this repo. Homelab compose lives in `basa-homelab`.
-* Dotfiles / Chezmoi: separate [dotfiles](https://github.com/MrBasa/dotfiles) repo; this repo installs tools, Chezmoi manages dotfiles.
-* Agent: edit playbooks here; user runs ansible-pull unless they explicitly ask the agent to run a local command.
+* Dotfiles / Chezmoi: separate [dotfiles](https://github.com/MrBasa/dotfiles) repo; this repo installs packages and `/etc/*.d` system configs, Chezmoi manages `$HOME` dotfiles.
+* Agent: edit playbooks/roles here; user runs `ansible-pull` unless they explicitly ask the agent to run a local command.

@@ -1,42 +1,35 @@
-# debug.yml
-- name: "Debug network and environment as root"
+---
+# Debug playbook for checking local environment, DNS, and HTTPS reachability.
+- name: "Debug network and environment"
   hosts: localhost
   connection: local
+  gather_facts: true
 
   tasks:
-    - name: "1. Confirm user"
-      become: yes
-      ansible.builtin.command: whoami
-      register: whoami_output
+    - name: "Confirm user"
+      ansible.builtin.command:
+        cmd: whoami
+      register: _whoami
+      changed_when: false
 
-    - name: "2. Print all environment variables"
-      become: yes
-      ansible.builtin.command: env
-      register: env_output
+    - name: "Check DNS resolver configuration"
+      ansible.builtin.command:
+        cmd: cat /etc/resolv.conf
+      register: _resolv
+      changed_when: false
+      failed_when: false
 
-    - name: "3. Check DNS resolver configuration"
-      become: yes
-      ansible.builtin.command: cat /etc/resolv.conf
-      register: resolv_output
-      ignore_errors: yes
+    - name: "Test HTTPS connection to GitHub"
+      ansible.builtin.command:
+        cmd: curl -fsSI https://github.com
+      register: _curl
+      changed_when: false
+      failed_when: false
 
-    - name: "4. Test DNS lookup with dig"
-      become: yes
-      ansible.builtin.command: dig github.com
-      register: dig_output
-      ignore_errors: yes
-
-    - name: "5. Test HTTPS connection with curl (verbose)"
-      become: yes
-      ansible.builtin.command: curl -v https://github.com
-      register: curl_output
-      ignore_errors: yes
-
-    - name: "--- DEBUG RESULTS ---"
+    - name: "Display debug summary"
       ansible.builtin.debug:
         msg:
-          - "Running as user: {{ whoami_output.stdout }}"
-          - "Environment Vars: {{ env_output.stdout_lines }}"
-          - "/etc/resolv.conf: {{ resolv_output.stdout_lines }}"
-          - "Dig Output: {{ dig_output.stdout_lines }}"
-          - "Curl Output: {{ curl_output.stderr_lines }}" # Curl's verbose output goes to stderr
+          - "OS: {{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }} ({{ ansible_facts['os_family'] }})"
+          - "User: {{ _whoami.stdout }}"
+          - "resolv.conf: {{ _resolv.stdout_lines }}"
+          - "GitHub HTTPS rc: {{ _curl.rc }}"

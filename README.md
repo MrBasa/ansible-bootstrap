@@ -1,78 +1,55 @@
 # Ansible Bootstrap
 
-This repository contains a modular Ansible setup for bootstrapping Linux systems with development tools and utilities.
-The architecture uses configuration-driven playbooks that share a common package management system.
-See [this sample playbook](./playbook_sample-template.yml) for an example.
-This is intended to allow me to easily play around with different Linux repos while keeping my tools and configs consistent.
-To be utilized with my [dotfiles repo](https://github.com/MrBasa/dotfiles) and [Chezmoi](https://www.chezmoi.io/).
+Arch-first, profile-split Ansible setup for provisioning Linux workstations (CachyOS / EndeavourOS + KDE Plasma) and lightweight cross-distro CLI environments (Arch, Debian/Ubuntu, Fedora/RHEL).
+
+Designed to pair with [MrBasa/dotfiles](https://github.com/MrBasa/dotfiles) (managed by [Chezmoi](https://www.chezmoi.io/)).
 
 ## Quick Start
 
-1. Run the bootstrap script to install and configure Ansible:
+1. **Bootstrap Ansible, Git, GitHub CLI, and Galaxy collections:**
    ```bash
    curl -sSL https://raw.githubusercontent.com/mrbasa/ansible-bootstrap/main/bootstrap-ansible.sh | bash
    ```
 
-2. Install common productivity tools:
+2. **Apply profiles via `ansible-pull`:**
+
+   **Minimal CLI base (any supported distro — Arch, Debian, Fedora):**
    ```bash
-   ansible-pull -U https://github.com/mrbasa/ansible-bootstrap.git playbook_common-tools.yml -K -l localhost
+   ansible-pull -U https://github.com/mrbasa/ansible-bootstrap.git site.yml -K -l localhost --tags base
    ```
 
-3. Install common development tools:
+   **Full CachyOS / Arch KDE workstation (e.g. `mistral`, `Zephyr`):**
    ```bash
-   ansible-pull -U https://github.com/mrbasa/ansible-bootstrap.git playbook_dev-tools-common.yml -K -l localhost
+   ansible-pull -U https://github.com/mrbasa/ansible-bootstrap.git site.yml -K -l localhost --tags base,dev,desktop,gaming,peripherals
    ```
 
-## Architecture Overview
+3. **Apply personal dotfiles with Chezmoi:**
+   ```bash
+   fish -c 'chezmoi init --apply https://github.com/mrbasa/dotfiles.git'
+   ```
 
-The system uses a modular approach where each playbook focuses on a specific category of tools:
+## Profiles (`site.yml` Tags)
 
-- `playbook_ansible-dependencies.yml`: Foundation playbook that installs required Ansible collections and sets up AUR support for Arch Linux
-- `playbook_package-managers.yml`: Shared package installation engine that handles multiple package managers (OS packages, pip, cargo, npm, AUR, flatpak)
-- `playbook_common-tools.yml`: Installs common productivity tools and utilities that are useful across all development environments
-- `playbook_dev-tools.yml`: Installs development-specific tools, language servers, and programming environments using a configuration-driven approach
+| Tag | Distro Scope | What It Installs / Configures |
+|---|---|---|
+| `base` | Arch, Debian, Fedora | Lightweight CLI tools (`fish`, `lsd`, `bat`, `fzf`, `zoxide`, `ripgrep`, `fd`, `jq`, `duf`, `entr`, `tealdeer`, `btop`, `micro`, `vivid`, `trash-cli`, `fastfetch`, `mc`, `zellij`, `chezmoi`, FiraCode Nerd Font), wires `core.excludesfile`, sets default shell to `fish`. |
+| `dev` | Arch-first (+ cross-distro build fallback) | `base-devel`, `cmake`, `python`, `uv`, `go`, `rust`, `fnm`, `npm`, `podman`, `podman-compose`, `distrobox`, `github-cli`, `gitleaks`, `meld`, `restic`, `rclone`, `wireguard-tools`, `wl-clipboard`, `obsidian`, `cursor-bin`, `antigravity`, `antigravity-cli`, `shellcheck-bin`, `fish-lsp`. |
+| `desktop` | Arch / CachyOS | KDE Plasma utilities (`yakuake`, `kate`, `okular`, `gwenview`, `haruna`, `filelight`, `ark`, `spectacle`, `pinta`, `kdeconnect`, `kio-admin`, `kio-gdrive`, thumbnailers, Noto fonts), `vivaldi`, `discord`, `ricercar`, Flathub user Flatpaks (`Flatseal`, `Gear Lever`), and `/etc/systemd/logind.conf.d/99-inhibit-delay.conf`. |
+| `gaming` | Arch / CachyOS | `steam`, `gamemode`, `mangohud`, `goverlay`, `protonplus`, `protontricks`, Flathub `ESO AddOn Manager`, `gamemode` group membership, and `vm.max_map_count` guard (respects `cachyos-settings`; leaves GPU drivers to the OS installer). |
+| `peripherals` | Arch / CachyOS | `solaar` (Logitech G915), `openrazer` + `input-remapper` (Razer Naga Pro), `arctis-sound-manager` (SteelSeries Arctis Nova 7), `openrgb`, noise suppression filters, `plugdev`/`input` groups, and `/etc/udev/rules.d/{90-uinput,99-arctis-force}.rules`. |
 
-## Available Playbooks
+## Architecture
 
-### Common Tools (`playbook_common-tools.yml`)
-Installs essential productivity utilities including modern command-line tools, file managers, text editors, and system monitoring tools. This playbook focuses on tools that enhance daily workflow efficiency.
-
-### Development Tools (`playbook_dev-tools.yml`)
-Sets up a comprehensive development environment with language support, build tools, container runtimes, and infrastructure tooling.
-
-## Key Features
-
-- **Simplified Error Handling**: Package manager failures stop execution, but individual package failures continue with detailed reporting
-- **Multi-Platform Support**: Works across Debian/Ubuntu, Fedora/RHEL, and Arch Linux distributions
-- **AUR Integration**: Automatic setup of AUR package management for Arch Linux
-- **Clean Output**: Simplified messaging that shows what's being installed without overwhelming detail
-- **Idempotent Operations**: Safe to run multiple times - only makes changes when needed
-
-## Usage Examples
-
-**Install only common tools:**
-```bash
-ansible-pull -U https://github.com/mrbasa/ansible-bootstrap.git playbook_common-tools.yml -K -l localhost
-```
-
-**Install development tools:**
-```bash
-ansible-pull -U https://github.com/mrbasa/ansible-bootstrap.git playbook_dev-tools-common.yml -K -l localhost
-```
-
-## Extending the System
-
-New playbooks can be created by following the same pattern:
-
-1. Define packages in the playbook's `vars` section using the standardized package structure
-2. Import `playbook_package-managers.yml` to handle installation
-3. Add any post-installation tasks specific to those packages
-
-This modular approach allows for easy creation of specialized playbooks for different tool sets while maintaining consistency and reusing the robust package management foundation.
+- [`site.yml`](site.yml): Master entrypoint invoking composable roles by tag.
+- [`roles/common/tasks/install_packages.yml`](roles/common/tasks/install_packages.yml): Shared FQCN package engine (batched OS installs with per-package fallback and failure logging to `~/ansible_package_failures.log`, AUR via `kewlfft.aur` using `paru`/`yay`/`makepkg`, and Flathub user Flatpaks).
+- [`roles/common/tasks/aur_setup.yml`](roles/common/tasks/aur_setup.yml): Arch-only `aur_builder` user and passwordless `pacman` sudoers.
+- [`requirements.yml`](requirements.yml): Galaxy collections (`community.general`, `kewlfft.aur`).
 
 ## Troubleshooting
 
-- If you encounter warnings about host patterns, these are safe to ignore and don't affect functionality
-- Use the `-v` flag for more detailed output when debugging issues
-- Failed package installations are logged to `~/ansible_package_failures.log` for review
-- Playbooks can be safely re-run to complete any failed installations
+- Dry-run any profile before applying:
+  ```bash
+  ansible-playbook -i inventory_local site.yml -K --check --diff --tags base,dev
+  ```
+- Override defaults with `-e`, e.g. `-e configure_default_shell=false` or `-e enable_flathub=false`.
+- Any individual package failures are logged to `~/ansible_package_failures.log` so the rest of the run can finish cleanly.

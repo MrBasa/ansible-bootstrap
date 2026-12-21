@@ -1,0 +1,21 @@
+---
+# Gaming role (Arch / CachyOS)
+# GPU drivers (AMD/NVIDIA) are intentionally left to the CachyOS installer.
+
+gaming_packages_arch:
+  - gamemode
+  - goverlay
+  - lib32-gamemode
+  - lib32-mangohud
+  - mangohud
+  - protontricks
+  - steam
+
+# protonplus is in the cachyos repo (and AUR fallback on vanilla Arch)
+gaming_packages_aur:
+  - protonplus
+
+gaming_flatpaks_user:
+  - com.arviceblot.eso-addon-manager
+
+gaming_min_max_map_count: 2147483642

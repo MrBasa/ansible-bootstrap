@@ -1,0 +1,88 @@
+---
+# Lightweight CLI base (cross-distro: Arch / CachyOS, Debian / Ubuntu, Fedora / RHEL)
+
+base_packages_arch:
+  - 7zip
+  - bat
+  - btop
+  - chezmoi
+  - curl
+  - duf
+  - entr
+  - fastfetch
+  - fd
+  - fish
+  - fzf
+  - git
+  - jq
+  - less
+  - lsd
+  - mc
+  - micro
+  - openssh
+  - ripgrep
+  - rsync
+  - tealdeer
+  - trash-cli
+  - ttf-firacode-nerd
+  - unrar
+  - unzip
+  - vivid
+  - wget
+  - zellij
+  - zoxide
+
+base_packages_debian:
+  - bat
+  - btop
+  - curl
+  - duf
+  - entr
+  - fd-find
+  - fish
+  - fonts-firacode
+  - fzf
+  - git
+  - jq
+  - less
+  - lsd
+  - mc
+  - micro
+  - openssh-client
+  - p7zip-full
+  - ripgrep
+  - rsync
+  - tealdeer
+  - trash-cli
+  - unzip
+  - wget
+  - zoxide
+
+base_packages_fedora:
+  - bat
+  - btop
+  - cascadia-code-nf-fonts
+  - chezmoi
+  - curl
+  - duf
+  - entr
+  - fastfetch
+  - fd-find
+  - fish
+  - fzf
+  - git
+  - jq
+  - less
+  - lsd
+  - mc
+  - micro
+  - openssh-clients
+  - p7zip
+  - ripgrep
+  - rsync
+  - tealdeer
+  - trash-cli
+  - unzip
+  - vivid
+  - wget
+  - zoxide

@@ -1,0 +1,21 @@
+---
+# Peripherals role (Arch / CachyOS)
+# Covers Logitech G915 (Solaar), Razer Naga Pro (OpenRazer + Input Remapper),
+# SteelSeries Arctis Nova 7 (arctis-sound-manager + udev), and OpenRGB.
+
+peripherals_packages_arch:
+  - deepfilternet-ladspa
+  - noise-suppression-for-voice
+  - openrazer-daemon
+  - openrazer-driver-dkms
+  - openrgb
+  - python-openrazer
+  - solaar
+
+peripherals_packages_aur:
+  - arctis-sound-manager
+  - input-remapper
+
+peripherals_user_groups:
+  - plugdev
+  - input

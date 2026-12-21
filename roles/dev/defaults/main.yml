@@ -1,0 +1,66 @@
+---
+# Dev role: Arch-first development toolchain, IDEs, containers, and ops utilities.
+# Includes a lightweight cross-distro build-tool fallback for Debian/Fedora.
+
+dev_packages_arch:
+  - base-devel
+  - bind
+  - cmake
+  - compsize
+  - distrobox
+  - fnm
+  - git-filter-repo
+  - github-cli
+  - gitleaks
+  - go
+  - inxi
+  - make
+  - meld
+  - npm
+  - obsidian
+  - pacman-contrib
+  - pkgconf
+  - plocate
+  - podman
+  - podman-compose
+  - pv
+  - python
+  - rclone
+  - rebuild-detector
+  - restic
+  - rust
+  - smartmontools
+  - strace
+  - uv
+  - wireguard-tools
+  - wl-clipboard
+
+# Installed via kewlfft.aur (uses CachyOS sync repo binaries when available, AUR fallback on vanilla Arch)
+dev_packages_aur:
+  - antigravity
+  - antigravity-cli
+  - cursor-bin
+  - fish-lsp
+  - shellcheck-bin
+
+dev_packages_debian:
+  - build-essential
+  - cmake
+  - git
+  - pkg-config
+  - podman
+  - python3
+  - restic
+  - rclone
+  - shellcheck
+
+dev_packages_fedora:
+  - "@development-tools"
+  - cmake
+  - git
+  - pkgconf-pkg-config
+  - podman
+  - python3
+  - restic
+  - rclone
+  - ShellCheck

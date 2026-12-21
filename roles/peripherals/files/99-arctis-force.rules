@@ -1,0 +1,14 @@
+# Force permissions for Arctis Nova 7 Gen 2 (227e) and related SteelSeries headsets
+SUBSYSTEM=="usb", ATTR{idVendor}=="1038", ATTR{idProduct}=="227e", MODE="0666"
+SUBSYSTEM=="usb", ATTR{idVendor}=="1038", ATTR{idProduct}=="220e", MODE="0666"
+SUBSYSTEM=="usb", ATTR{idVendor}=="1038", ATTR{idProduct}=="227a", MODE="0666"
+
+# Triggers for the systemd service
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1038", ATTR{idProduct}=="227e", TAG+="systemd", ENV{SYSTEMD_ALIAS}="/dev/arctis7"
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1038", ATTR{idProduct}=="220e", TAG+="systemd", ENV{SYSTEMD_ALIAS}="/dev/arctis7"
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="1038", ATTR{idProduct}=="227a", TAG+="systemd", ENV{SYSTEMD_ALIAS}="/dev/arctis7"
+
+# Removals
+ACTION=="remove", SUBSYSTEM=="usb", ENV{PRODUCT}=="1038/227e/*", TAG+="systemd"
+ACTION=="remove", SUBSYSTEM=="usb", ENV{PRODUCT}=="1038/220e/*", TAG+="systemd"
+ACTION=="remove", SUBSYSTEM=="usb", ENV{PRODUCT}=="1038/227a/*", TAG+="systemd"

@@ -1,0 +1,65 @@
+---
+# Base role: lightweight cross-distro CLI tools, Fish shell, Chezmoi, and Git excludesfile.
+
+- name: "Install base CLI packages"
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: install_packages.yml
+    apply:
+      tags: [base]
+  vars:
+    pkg_arch: "{{ base_packages_arch }}"
+    pkg_debian: "{{ base_packages_debian }}"
+    pkg_fedora: "{{ base_packages_fedora }}"
+
+- name: "Link batcat to bat on Debian/Ubuntu"
+  when: ansible_facts['os_family'] == 'Debian'
+  become: true
+  ansible.builtin.file:
+    src: /usr/bin/batcat
+    dest: /usr/local/bin/bat
+    state: link
+  failed_when: false
+
+- name: "Link fdfind to fd on Debian/Ubuntu"
+  when: ansible_facts['os_family'] == 'Debian'
+  become: true
+  ansible.builtin.file:
+    src: /usr/bin/fdfind
+    dest: /usr/local/bin/fd
+    state: link
+  failed_when: false
+
+- name: "Install Chezmoi via official script on Debian/Ubuntu"
+  when: ansible_facts['os_family'] == 'Debian'
+  become: true
+  ansible.builtin.shell: |
+    set -euo pipefail
+    sh -c "$(curl -fsLS get.chezmoi.io)" -- -b /usr/local/bin
+  args:
+    executable: /bin/bash
+    creates: /usr/local/bin/chezmoi
+
+- name: "Wire global Git excludesfile to ~/.gitignore_global"
+  community.general.git_config:
+    name: core.excludesfile
+    scope: global
+    value: "{{ target_home }}/.gitignore_global"
+
+- name: "Locate fish shell binary"
+  when: configure_default_shell | default(true)
+  ansible.builtin.command:
+    cmd: which fish
+  register: _fish_bin
+  changed_when: false
+  failed_when: false
+
+- name: "Set default login shell to fish"
+  when:
+    - configure_default_shell | default(true)
+    - _fish_bin.rc == 0
+    - _fish_bin.stdout | trim | length > 0
+  become: true
+  ansible.builtin.user:
+    name: "{{ target_user }}"
+    shell: "{{ _fish_bin.stdout | trim }}"

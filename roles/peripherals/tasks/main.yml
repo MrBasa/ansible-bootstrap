@@ -1,0 +1,52 @@
+---
+# Peripherals role tasks (Arch / CachyOS only)
+
+- name: "Install peripheral management packages"
+  when: ansible_facts['os_family'] == 'Archlinux'
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: install_packages.yml
+    apply:
+      tags: [peripherals]
+  vars:
+    pkg_arch: "{{ peripherals_packages_arch }}"
+    pkg_aur: "{{ peripherals_packages_aur }}"
+
+- name: "Ensure peripheral groups exist"
+  when: ansible_facts['os_family'] == 'Archlinux'
+  become: true
+  ansible.builtin.group:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ peripherals_user_groups }}"
+
+- name: "Add user to peripheral groups"
+  when: ansible_facts['os_family'] == 'Archlinux'
+  become: true
+  ansible.builtin.user:
+    name: "{{ target_user }}"
+    groups: "{{ peripherals_user_groups }}"
+    append: true
+
+- name: "Install udev rules for uinput and Arctis Nova 7"
+  when: ansible_facts['os_family'] == 'Archlinux'
+  become: true
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/udev/rules.d/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - 90-uinput.rules
+    - 99-arctis-force.rules
+  register: _udev_rules
+
+- name: "Reload udev rules when updated"
+  when:
+    - ansible_facts['os_family'] == 'Archlinux'
+    - _udev_rules is changed
+  become: true
+  ansible.builtin.command:
+    cmd: udevadm control --reload-rules
+  changed_when: true

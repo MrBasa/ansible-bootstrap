@@ -1,0 +1,14 @@
+---
+# Dev role tasks
+
+- name: "Install development & ops packages"
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: install_packages.yml
+    apply:
+      tags: [dev]
+  vars:
+    pkg_arch: "{{ dev_packages_arch }}"
+    pkg_aur: "{{ dev_packages_aur }}"
+    pkg_debian: "{{ dev_packages_debian }}"
+    pkg_fedora: "{{ dev_packages_fedora }}"

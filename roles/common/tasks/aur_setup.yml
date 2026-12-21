@@ -1,0 +1,32 @@
+---
+# Ensures AUR build prerequisites exist on Arch-family hosts (Arch / CachyOS / EndeavourOS).
+
+- name: "Ensure base-devel and git are installed for AUR builds"
+  become: true
+  community.general.pacman:
+    name:
+      - base-devel
+      - git
+    state: present
+
+- name: "Ensure dedicated aur_builder user exists"
+  become: true
+  ansible.builtin.user:
+    name: "{{ aur_builder_user }}"
+    state: present
+    create_home: true
+    shell: /bin/bash
+
+- name: "Allow aur_builder to run pacman without a password"
+  become: true
+  ansible.builtin.copy:
+    content: "{{ aur_builder_user }} ALL=(ALL) NOPASSWD: /usr/bin/pacman\n"
+    dest: "/etc/sudoers.d/{{ aur_builder_user }}"
+    owner: root
+    group: root
+    mode: "0440"
+    validate: "/usr/sbin/visudo -cf %s"
+
+- name: "Mark AUR setup complete for this play"
+  ansible.builtin.set_fact:
+    _aur_setup_done: true

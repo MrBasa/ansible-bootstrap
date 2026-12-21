@@ -1,0 +1,53 @@
+---
+# Gaming role tasks (Arch / CachyOS only)
+
+- name: "Install gaming packages and Flatpaks"
+  when: ansible_facts['os_family'] == 'Archlinux'
+  ansible.builtin.include_role:
+    name: common
+    tasks_from: install_packages.yml
+    apply:
+      tags: [gaming]
+  vars:
+    pkg_arch: "{{ gaming_packages_arch }}"
+    pkg_aur: "{{ gaming_packages_aur }}"
+    pkg_flatpak_user: "{{ gaming_flatpaks_user }}"
+
+- name: "Ensure user is in gamemode group"
+  when: ansible_facts['os_family'] == 'Archlinux'
+  become: true
+  ansible.builtin.user:
+    name: "{{ target_user }}"
+    groups: gamemode
+    append: true
+
+- name: "Read current vm.max_map_count"
+  when: ansible_facts['os_family'] == 'Archlinux'
+  ansible.builtin.command:
+    cmd: sysctl -n vm.max_map_count
+  register: _current_max_map_count
+  changed_when: false
+  failed_when: false
+
+- name: "Write /etc/sysctl.d/99-gaming.conf if vm.max_map_count is below target (respects cachyos-settings)"
+  when:
+    - ansible_facts['os_family'] == 'Archlinux'
+    - _current_max_map_count.rc == 0
+    - (_current_max_map_count.stdout | trim | int) < (gaming_min_max_map_count | int)
+  become: true
+  ansible.builtin.copy:
+    content: "vm.max_map_count={{ gaming_min_max_map_count }}\n"
+    dest: /etc/sysctl.d/99-gaming.conf
+    owner: root
+    group: root
+    mode: "0644"
+  register: _gaming_sysctl
+
+- name: "Apply /etc/sysctl.d/99-gaming.conf"
+  when:
+    - ansible_facts['os_family'] == 'Archlinux'
+    - _gaming_sysctl is changed
+  become: true
+  ansible.builtin.command:
+    cmd: sysctl -p /etc/sysctl.d/99-gaming.conf
+  changed_when: true

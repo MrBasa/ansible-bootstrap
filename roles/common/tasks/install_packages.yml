@@ -1,0 +1,199 @@
+---
+# Reusable package installation engine.
+# Expected inputs (all optional, default to []):
+#   pkg_arch         - Arch/CachyOS sync-repo packages
+#   pkg_debian       - Debian/Ubuntu apt packages
+#   pkg_fedora       - Fedora/RHEL dnf packages
+#   pkg_aur          - Arch AUR packages (installed via kewlfft.aur.aur with paru/yay/makepkg)
+#   pkg_flatpak_user - Flathub user-scope Flatpak application IDs
+
+- name: "Normalize package lists"
+  ansible.builtin.set_fact:
+    _pkg_arch: "{{ pkg_arch | default([]) }}"
+    _pkg_debian: "{{ pkg_debian | default([]) }}"
+    _pkg_fedora: "{{ pkg_fedora | default([]) }}"
+    _pkg_aur: "{{ pkg_aur | default([]) }}"
+    _pkg_flatpak_user: "{{ pkg_flatpak_user | default([]) }}"
+
+# --- Update OS package cache once per play ---
+- name: "Update OS package cache (once per play)"
+  when: not (_os_cache_updated | default(false))
+  block:
+    - name: "Update APT cache (Debian)"
+      when: ansible_facts['os_family'] == 'Debian' and (_pkg_debian | length > 0)
+      become: true
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: "Update DNF cache (RedHat/Fedora)"
+      when: ansible_facts['os_family'] == 'RedHat' and (_pkg_fedora | length > 0)
+      become: true
+      ansible.builtin.dnf:
+        update_cache: true
+
+    - name: "Refresh Pacman database (Arch)"
+      when: ansible_facts['os_family'] == 'Archlinux' and (_pkg_arch | length > 0 or _pkg_aur | length > 0)
+      become: true
+      community.general.pacman:
+        update_cache: true
+
+    - name: "Mark OS package cache updated"
+      ansible.builtin.set_fact:
+        _os_cache_updated: true
+
+# --- Native OS Packages (batched fast-path with per-package failure logging fallback) ---
+- name: "Install Arch OS packages"
+  when: ansible_facts['os_family'] == 'Archlinux' and (_pkg_arch | length > 0)
+  block:
+    - name: "Install Arch packages (batched)"
+      become: true
+      community.general.pacman:
+        name: "{{ _pkg_arch }}"
+        state: present
+  rescue:
+    - name: "Fallback: install Arch packages individually"
+      become: true
+      community.general.pacman:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ _pkg_arch }}"
+      register: _arch_fallback
+      failed_when: false
+
+    - name: "Log failed Arch packages"
+      ansible.builtin.lineinfile:
+        path: "{{ package_failure_log }}"
+        line: "{{ ansible_facts['date_time']['iso8601'] }} [pacman] {{ item.item }}: {{ item.msg | default('install failed') }}"
+        create: true
+        mode: "0644"
+      loop: "{{ _arch_fallback.results | selectattr('failed', 'defined') | selectattr('failed') | list }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+- name: "Install Debian OS packages"
+  when: ansible_facts['os_family'] == 'Debian' and (_pkg_debian | length > 0)
+  block:
+    - name: "Install Debian packages (batched)"
+      become: true
+      ansible.builtin.apt:
+        name: "{{ _pkg_debian }}"
+        state: present
+  rescue:
+    - name: "Fallback: install Debian packages individually"
+      become: true
+      ansible.builtin.apt:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ _pkg_debian }}"
+      register: _debian_fallback
+      failed_when: false
+
+    - name: "Log failed Debian packages"
+      ansible.builtin.lineinfile:
+        path: "{{ package_failure_log }}"
+        line: "{{ ansible_facts['date_time']['iso8601'] }} [apt] {{ item.item }}: {{ item.msg | default('install failed') }}"
+        create: true
+        mode: "0644"
+      loop: "{{ _debian_fallback.results | selectattr('failed', 'defined') | selectattr('failed') | list }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+- name: "Install Fedora OS packages"
+  when: ansible_facts['os_family'] == 'RedHat' and (_pkg_fedora | length > 0)
+  block:
+    - name: "Install Fedora packages (batched)"
+      become: true
+      ansible.builtin.dnf:
+        name: "{{ _pkg_fedora }}"
+        state: present
+  rescue:
+    - name: "Fallback: install Fedora packages individually"
+      become: true
+      ansible.builtin.dnf:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ _pkg_fedora }}"
+      register: _fedora_fallback
+      failed_when: false
+
+    - name: "Log failed Fedora packages"
+      ansible.builtin.lineinfile:
+        path: "{{ package_failure_log }}"
+        line: "{{ ansible_facts['date_time']['iso8601'] }} [dnf] {{ item.item }}: {{ item.msg | default('install failed') }}"
+        create: true
+        mode: "0644"
+      loop: "{{ _fedora_fallback.results | selectattr('failed', 'defined') | selectattr('failed') | list }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+# --- AUR Packages (Arch only) ---
+- name: "Ensure AUR builder prerequisites exist"
+  when:
+    - ansible_facts['os_family'] == 'Archlinux'
+    - _pkg_aur | length > 0
+    - not (_aur_setup_done | default(false))
+  ansible.builtin.include_tasks:
+    file: aur_setup.yml
+    apply:
+      tags: [always]
+
+- name: "Install AUR packages"
+  when: ansible_facts['os_family'] == 'Archlinux' and (_pkg_aur | length > 0)
+  block:
+    - name: "Install AUR packages via kewlfft.aur"
+      become: true
+      become_user: "{{ aur_builder_user }}"
+      kewlfft.aur.aur:
+        name: "{{ item }}"
+        use: auto
+        state: present
+      loop: "{{ _pkg_aur }}"
+      register: _aur_results
+      failed_when: false
+      environment:
+        HOME: "/home/{{ aur_builder_user }}"
+
+    - name: "Log failed AUR packages"
+      ansible.builtin.lineinfile:
+        path: "{{ package_failure_log }}"
+        line: "{{ ansible_facts['date_time']['iso8601'] }} [aur] {{ item.item }}: {{ item.msg | default('install failed') }}"
+        create: true
+        mode: "0644"
+      loop: "{{ _aur_results.results | selectattr('failed', 'defined') | selectattr('failed') | list }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+# --- Flatpak (user-scope Flathub) ---
+- name: "Install Flatpak user applications"
+  when: enable_flathub | default(true) and (_pkg_flatpak_user | length > 0)
+  block:
+    - name: "Ensure flatpak package is installed"
+      become: true
+      ansible.builtin.package:
+        name: flatpak
+        state: present
+
+    - name: "Ensure Flathub user remote is configured"
+      community.general.flatpak_remote:
+        name: flathub
+        state: present
+        flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
+        method: user
+
+    - name: "Install user Flatpak apps from Flathub"
+      community.general.flatpak:
+        name: "{{ _pkg_flatpak_user }}"
+        remote: flathub
+        method: user
+        state: present
+      register: _flatpak_result
+      failed_when: false
+
+    - name: "Log failed Flatpak install"
+      when: _flatpak_result is failed
+      ansible.builtin.lineinfile:
+        path: "{{ package_failure_log }}"
+        line: "{{ ansible_facts['date_time']['iso8601'] }} [flatpak] {{ _pkg_flatpak_user | join(', ') }}: {{ _flatpak_result.msg | default('install failed') }}"
+        create: true
+        mode: "0644"

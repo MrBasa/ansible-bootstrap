@@ -1,0 +1,25 @@
+---
+# Master workstation & CLI bootstrap playbook.
+# Run all profiles or select any subset via --tags:
+#   base        - Cross-distro lightweight CLI tools, Fish, Chezmoi
+#   dev         - Arch-first dev toolchain, IDEs, Podman, ops utilities
+#   desktop     - Arch/CachyOS KDE Plasma desktop apps, Flatpaks, logind tuning
+#   gaming      - Arch/CachyOS Steam, MangoHud, GameMode, Proton, ESO AddOn Manager
+#   peripherals - Arch/CachyOS Solaar, OpenRazer, Input Remapper, Arctis + udev rules
+
+- name: "Bootstrap Linux Environment"
+  hosts: localhost
+  connection: local
+  gather_facts: true
+
+  roles:
+    - role: base
+      tags: [base]
+    - role: dev
+      tags: [dev]
+    - role: desktop_kde
+      tags: [desktop, desktop_kde]
+    - role: gaming
+      tags: [gaming]
+    - role: peripherals
+      tags: [peripherals]
