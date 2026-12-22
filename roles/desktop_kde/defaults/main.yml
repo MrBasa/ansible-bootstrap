@@ -16,6 +16,8 @@ desktop_kde_packages_arch:
   - kimageformats
   - kio-admin
   - kio-gdrive
+  - krdc
+  - krdp
   - noto-fonts
   - noto-fonts-cjk
   - noto-fonts-emoji
@@ -25,6 +27,7 @@ desktop_kde_packages_arch:
   - spectacle
   - vivaldi
   - vivaldi-ffmpeg-codecs
+  - wol
   - yakuake
 
 desktop_kde_packages_aur:
