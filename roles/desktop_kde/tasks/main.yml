@@ -32,3 +32,64 @@
     owner: root
     group: root
     mode: "0644"
+
+- name: "Gather service facts for firewall detection"
+  when:
+    - ansible_facts['os_family'] == 'Archlinux'
+    - desktop_kde_allow_lan_rdp | bool
+  ansible.builtin.service_facts:
+
+- name: "Allow LAN KRdp in ufw (CachyOS / ufw hosts)"
+  when:
+    - ansible_facts['os_family'] == 'Archlinux'
+    - desktop_kde_allow_lan_rdp | bool
+    - "'ufw.service' in ansible_facts['services']"
+    - ansible_facts['services']['ufw.service']['state'] == 'running' or ansible_facts['services']['ufw.service']['status'] | default('') == 'enabled'
+  become: true
+  community.general.ufw:
+    rule: allow
+    proto: tcp
+    port: "3389"
+    from_ip: "{{ desktop_kde_lan_subnet }}"
+    comment: "KRdp LAN"
+
+- name: "Configure LAN KRdp rich rule in firewalld (EndeavourOS / firewalld hosts)"
+  when:
+    - ansible_facts['os_family'] == 'Archlinux'
+    - desktop_kde_allow_lan_rdp | bool
+    - "'firewalld.service' in ansible_facts['services']"
+    - ansible_facts['services']['firewalld.service']['state'] == 'running'
+  vars:
+    _krdp_rich_rule: >-
+      rule family="ipv4" source address="{{ desktop_kde_lan_subnet }}" service name="rdp" accept
+  block:
+    - name: "Check whether LAN KRdp rich rule exists in firewalld"
+      become: true
+      ansible.builtin.command:
+        argv:
+          - firewall-cmd
+          - --permanent
+          - "--query-rich-rule={{ _krdp_rich_rule }}"
+      register: _firewalld_krdp_query
+      changed_when: false
+      failed_when: false
+
+    - name: "Add LAN KRdp rich rule to firewalld"
+      when: _firewalld_krdp_query.rc != 0
+      become: true
+      ansible.builtin.command:
+        argv:
+          - firewall-cmd
+          - --permanent
+          - "--add-rich-rule={{ _krdp_rich_rule }}"
+      register: _firewalld_krdp_added
+      changed_when: true
+
+    - name: "Reload firewalld after adding LAN KRdp rich rule"
+      when: _firewalld_krdp_added is changed
+      become: true
+      ansible.builtin.command:
+        argv:
+          - firewall-cmd
+          - --reload
+      changed_when: true

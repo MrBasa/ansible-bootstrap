@@ -36,3 +36,7 @@ desktop_kde_packages_aur:
 desktop_kde_flatpaks_user:
   - com.github.tchx84.Flatseal
   - it.mijorus.gearlever
+
+# Allow LAN-only KRdp (3389/tcp) through whichever firewall (ufw / firewalld) is active.
+desktop_kde_allow_lan_rdp: true
+desktop_kde_lan_subnet: "192.168.50.0/24"
