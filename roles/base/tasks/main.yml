@@ -1,5 +1,5 @@
 ---
-# Base role: lightweight cross-distro CLI tools, Fish shell, Chezmoi, and Git excludesfile.
+# Base role: lightweight cross-distro CLI tools, Fish + Zsh shells, Chezmoi, and Git excludesfile.
 
 - name: "Install base CLI packages"
   ansible.builtin.include_role:
@@ -46,20 +46,20 @@
     scope: global
     value: "{{ target_home }}/.gitignore_global"
 
-- name: "Locate fish shell binary"
+- name: "Locate default login shell binary ({{ default_shell | default('fish') }})"
   when: configure_default_shell | default(true)
   ansible.builtin.command:
-    cmd: which fish
-  register: _fish_bin
+    cmd: "which {{ default_shell | default('fish') }}"
+  register: _default_shell_bin
   changed_when: false
   failed_when: false
 
-- name: "Set default login shell to fish"
+- name: "Set default login shell to {{ default_shell | default('fish') }}"
   when:
     - configure_default_shell | default(true)
-    - _fish_bin.rc == 0
-    - _fish_bin.stdout | trim | length > 0
+    - _default_shell_bin.rc == 0
+    - _default_shell_bin.stdout | trim | length > 0
   become: true
   ansible.builtin.user:
     name: "{{ target_user }}"
-    shell: "{{ _fish_bin.stdout | trim }}"
+    shell: "{{ _default_shell_bin.stdout | trim }}"

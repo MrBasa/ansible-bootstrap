@@ -1,7 +1,7 @@
 ---
 # Master workstation & CLI bootstrap playbook.
 # Run all profiles or select any subset via --tags:
-#   base        - Cross-distro lightweight CLI tools, Fish, Chezmoi
+#   base        - Cross-distro lightweight CLI tools, Fish + Zsh, Chezmoi
 #   dev         - Arch-first dev toolchain, IDEs, Podman, ops utilities
 #   desktop     - Arch/CachyOS KDE Plasma desktop apps, Flatpaks, logind tuning
 #   gaming      - Arch/CachyOS Steam, MangoHud, Proton, ESO AddOn Manager

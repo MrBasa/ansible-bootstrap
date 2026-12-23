@@ -1,6 +1,6 @@
 ---
 # Global defaults for ansible-bootstrap roles.
-# Override any variable at runtime with -e (e.g. -e configure_default_shell=false).
+# Override any variable at runtime with -e (e.g. -e configure_default_shell=false -e default_shell=zsh).
 
 target_user: "{{ ansible_facts['user_id'] }}"
 target_home: "{{ ansible_facts['user_dir'] }}"
@@ -8,4 +8,5 @@ package_failure_log: "{{ target_home }}/ansible_package_failures.log"
 
 aur_builder_user: "aur_builder"
 configure_default_shell: true
+default_shell: "fish"
 enable_flathub: true
