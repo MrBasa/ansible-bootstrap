@@ -18,6 +18,7 @@ desktop_kde_packages_arch:
   - kio-gdrive
   - krdc
   - krdp
+  - ksshaskpass
   - noto-fonts
   - noto-fonts-cjk
   - noto-fonts-emoji
