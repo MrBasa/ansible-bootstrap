@@ -25,7 +25,7 @@ Designed to pair with [MrBasa/dotfiles](https://github.com/MrBasa/dotfiles) (man
 
 3. **Apply personal dotfiles with Chezmoi:**
    ```bash
-   fish -c 'chezmoi init --apply https://github.com/mrbasa/dotfiles.git'
+   chezmoi init --apply https://github.com/mrbasa/dotfiles.git
    ```
 
 ## Profiles (`site.yml` Tags)
