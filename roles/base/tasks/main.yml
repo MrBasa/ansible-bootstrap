@@ -46,15 +46,15 @@
     scope: global
     value: "{{ target_home }}/.gitignore_global"
 
-- name: "Locate default login shell binary ({{ default_shell | default('fish') }})"
+- name: "Locate default login shell binary ({{ default_shell | default('zsh') }})"
   when: configure_default_shell | default(true)
   ansible.builtin.command:
-    cmd: "which {{ default_shell | default('fish') }}"
+    cmd: "which {{ default_shell | default('zsh') }}"
   register: _default_shell_bin
   changed_when: false
   failed_when: false
 
-- name: "Set default login shell to {{ default_shell | default('fish') }}"
+- name: "Set default login shell to {{ default_shell | default('zsh') }}"
   when:
     - configure_default_shell | default(true)
     - _default_shell_bin.rc == 0
