@@ -62,7 +62,6 @@ setup_git_config() {
 
     git config --global pull.rebase false
     git config --global init.defaultBranch main
-    git config --global core.excludesfile "${HOME}/.gitignore_global"
     git config --global credential.helper '!gh auth git-credential'
     echo "✅ Git configuration complete!"
 }

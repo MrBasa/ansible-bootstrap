@@ -11,7 +11,6 @@ base_packages_arch:
   - entr
   - fastfetch
   - fd
-  - fish
   - fzf
   - git
   - git-delta
@@ -44,7 +43,6 @@ base_packages_debian:
   - duf
   - entr
   - fd-find
-  - fish
   - fonts-firacode
   - fzf
   - git
@@ -75,7 +73,6 @@ base_packages_fedora:
   - entr
   - fastfetch
   - fd-find
-  - fish
   - fzf
   - git
   - git-delta

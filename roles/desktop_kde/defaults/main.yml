@@ -24,8 +24,11 @@ desktop_kde_packages_arch:
   - noto-fonts-emoji
   - okular
   - pinta
+  - python-dbus
+  - python-gobject
   - qt6-imageformats
   - spectacle
+  - syncthing
   - vivaldi
   - vivaldi-ffmpeg-codecs
   - wol

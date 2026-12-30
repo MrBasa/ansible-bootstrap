@@ -32,11 +32,15 @@
       ansible.builtin.dnf:
         update_cache: true
 
-    - name: "Refresh Pacman database (Arch)"
-      when: ansible_facts['os_family'] == 'Archlinux' and (_pkg_arch | length > 0 or _pkg_aur | length > 0)
+    - name: "Refresh Pacman database and upgrade (Arch — avoids partial upgrades)"
+      when:
+        - ansible_facts['os_family'] == 'Archlinux'
+        - _pkg_arch | length > 0 or _pkg_aur | length > 0
+        - arch_full_upgrade | default(true) | bool
       become: true
       community.general.pacman:
         update_cache: true
+        upgrade: true
 
     - name: "Mark OS package cache updated"
       ansible.builtin.set_fact:

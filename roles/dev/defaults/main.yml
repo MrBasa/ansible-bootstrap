@@ -39,8 +39,8 @@ dev_packages_arch:
 dev_packages_aur:
   - antigravity
   - antigravity-cli
+  - antigravity-ide
   - cursor-bin
-  - fish-lsp
   - shellcheck-bin
 
 dev_packages_debian:

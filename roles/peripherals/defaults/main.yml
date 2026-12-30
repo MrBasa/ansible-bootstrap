@@ -17,5 +17,5 @@ peripherals_packages_aur:
   - input-remapper
 
 peripherals_user_groups:
-  - plugdev
+  - openrazer
   - input
