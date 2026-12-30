@@ -34,8 +34,8 @@ desktop_kde_packages_arch:
   - wol
   - yakuake
 
-desktop_kde_packages_aur:
-  - ricercar
+# `ricercar` is installed manually from GitHub Releases (ricercar-player/ricercar) — not in Arch/CachyOS repos or AUR.
+desktop_kde_packages_aur: []
 
 desktop_kde_flatpaks_user:
   - com.github.tchx84.Flatseal
