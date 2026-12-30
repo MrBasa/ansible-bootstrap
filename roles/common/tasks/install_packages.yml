@@ -63,7 +63,7 @@
         state: present
       loop: "{{ _pkg_arch }}"
       register: _arch_fallback
-      failed_when: false
+      ignore_errors: true
 
     - name: "Log failed Arch packages"
       ansible.builtin.lineinfile:
@@ -91,7 +91,7 @@
         state: present
       loop: "{{ _pkg_debian }}"
       register: _debian_fallback
-      failed_when: false
+      ignore_errors: true
 
     - name: "Log failed Debian packages"
       ansible.builtin.lineinfile:
@@ -119,7 +119,7 @@
         state: present
       loop: "{{ _pkg_fedora }}"
       register: _fedora_fallback
-      failed_when: false
+      ignore_errors: true
 
     - name: "Log failed Fedora packages"
       ansible.builtin.lineinfile:
@@ -154,7 +154,7 @@
         state: present
       loop: "{{ _pkg_aur }}"
       register: _aur_results
-      failed_when: false
+      ignore_errors: true
       environment:
         HOME: "/home/{{ aur_builder_user }}"
 
@@ -192,7 +192,7 @@
         method: user
         state: present
       register: _flatpak_result
-      failed_when: false
+      ignore_errors: true
 
     - name: "Log failed Flatpak install"
       when: _flatpak_result is failed
